@@ -16,6 +16,13 @@
     .operation-notice{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--soft);background:#f0fbf8;color:var(--dark);font-size:13px;font-weight:700;line-height:1.5}
     .operation-notice.warning-notice{background:#fff8e6;color:#805800;border-color:#efd087}
     .operation-notice.error-notice{background:#fff1f1;color:#a63232;border-color:#ecc2c2}
+    /* Prioridad manual Venta Max: sin comentarios de apoyo */
+    .manual-max-panel{margin-top:14px;padding:18px}
+    .manual-max-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .manual-max-panel h2{font-size:20px}
+    .manual-max-area{width:100%;min-height:100px;max-height:250px;resize:vertical;border:1px solid var(--soft);border-radius:13px;padding:12px;font-size:16px;line-height:1.45;background:#fbfffe;color:var(--ink)}
+    .manual-max-panel .actions{margin-top:10px}
+    .priority-manual{display:inline-flex;align-items:center;align-self:start;border:1px solid #aad9c4;background:#e8fbf1;color:#126947;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900}
     .priority-full-price{display:inline-flex;align-items:center;align-self:start;background:#fff1cb;color:#7d5000;border:1px solid #efc66c;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900}
     .list-count{font-size:12px;color:var(--muted);font-weight:800;margin:8px 0}
     .load-more{width:100%;padding:12px;margin:8px 0;border:1px solid var(--soft);background:#f4fcfa;color:var(--dark)}
@@ -77,8 +84,8 @@
       <span class="pill">ORIFLAME · OPERACIONES</span>
       <h1>Picking Line · Listas operativas</h1>
       <div class="profiles">
-        <button class="profile" onclick="enterMode('operator')"><span>👷</span><h2>Operario</h2><p>Elige una actividad habilitada, revisa la lista y completa los códigos.</p></button>
-        <button class="profile" onclick="enterMode('supervisor')"><span>⚙️</span><h2>Supervisor</h2><p>Carga reportes, publica las listas y habilita cada actividad.</p></button>
+        <button class="profile" onclick="enterMode('operator')"><span>👷</span><h2>Operario</h2></button>
+        <button class="profile" onclick="enterMode('supervisor')"><span>⚙️</span><h2>Supervisor</h2></button>
       </div>
     </div>
   </section>
@@ -94,29 +101,35 @@
 
       <section id="loadTab" class="tab active">
         <div class="grid3">
-          <article class="card input-card"><h2>Order Lite / FRC</h2><textarea id="orderInput" placeholder="Code, Description, FRC, Oferta y Page"></textarea><small>Prioridad: Reserved → Oferta → Page. «NF» se interpreta como sin página comercial.</small></article>
-          <article class="card input-card"><h2>Venta / Reserved</h2><textarea id="saleInput" placeholder="Código Producto, Descripción y Reserved"></textarea><small>Reserved es la venta. Ingresar nuevos y Faltantes exigen venta &gt; 0 y stock físico PL = 0; se separan según si el producto es novedad o faltante.</small></article>
-          <article class="card input-card"><h2>Stock PL</h2><textarea id="stockInput" placeholder="Variante, Caja y Physical Quantity"></textarea><small>Caja es la ubicación física de PL. Si «Zona» indica BULK, esa fila no se suma. «Available» no es stock PL.</small></article>
+          <article class="card input-card"><h2>Order Lite / FRC</h2><textarea id="orderInput" placeholder="Code, Description, FRC, Oferta y Page"></textarea></article>
+          <article class="card input-card"><h2>Venta / Reserved</h2><textarea id="saleInput" placeholder="Código Producto, Descripción y Reserved"></textarea></article>
+          <article class="card input-card"><h2>Stock PL</h2><textarea id="stockInput" placeholder="Variante, Caja y Physical Quantity"></textarea></article>
         </div>
         <article class="card" style="margin-top:14px">
-          <div class="toolbar"><div><h2>Generar listas</h2><p class="note">No se recomendarán destinos ni códigos. Solo se crearán listas por actividad.</p></div><div class="actions"><button class="primary" onclick="generateLists()">Generar listas</button><button id="publishBtn" class="warning" onclick="publishLists()" disabled>Publicar carga</button></div></div>
+          <div class="toolbar"><div><h2>Generar listas</h2></div><div class="actions"><button class="primary" onclick="generateLists()">Generar listas</button><button id="publishBtn" class="warning" onclick="publishLists()" disabled>Publicar carga</button></div></div>
           <section class="catalog-sync-panel" aria-label="Actualizar catálogo de búsqueda">
-            <div><b>🔎 Buscador de todos los productos</b><p class="note">Después de pegar los 3 reportes, actualiza el catálogo del buscador sin reemplazar actividades, avances ni reversiones. Incluye códigos con actividad y códigos sin actividad.</p></div>
+            <div><b>🔎 Buscador de todos los productos</b></div>
             <button id="catalogSyncBtn" class="secondary" type="button" onclick="publishCatalogOnly()">🔄 Actualizar solo buscador</button>
           </section>
           <div id="catalogSyncNotice" class="operation-notice hidden" role="status" aria-live="polite"></div>
           <div id="localSummary" class="summary"></div>
           <div id="importNotice" class="operation-notice hidden" role="status" aria-live="polite"></div>
         </article>
+        <article class="card manual-max-panel" id="manualMaxPanel" aria-label="Códigos prioritarios manuales para Venta Max">
+          <div class="manual-max-head"><h2>🔥 Códigos manuales · Venta Max</h2><span class="badge b-on" id="manualMaxCount">0 registrados</span></div>
+          <textarea id="manualMaxInput" class="manual-max-area" spellcheck="false" inputmode="numeric" placeholder="12760&#10;47451&#10;47452" aria-label="Un código por línea"></textarea>
+          <div class="actions"><button type="button" class="primary" id="manualMaxApplyBtn" onclick="applyManualMaxCodes()">✓ Registrar y aplicar a Venta Max</button><button type="button" class="secondary" onclick="clearManualMaxCodes()">Limpiar códigos</button></div>
+          <div id="manualMaxNotice" class="operation-notice hidden" role="status" aria-live="polite"></div>
+        </article>
       </section>
 
       <section id="controlTab" class="tab">
         <article class="card">
-          <div class="toolbar"><div><h2>Control de actividades</h2><p class="note">Cada actividad se habilita de forma independiente y puede ser trabajada simultáneamente por varios operarios.</p></div><button class="secondary" onclick="refreshAdmin()">Actualizar</button></div>
+          <div class="toolbar"><div><h2>Control de actividades</h2></div><button class="secondary" onclick="refreshAdmin()">Actualizar</button></div>
           <div id="globalProgress" class="progress-global" aria-live="polite"></div>
           <div id="activityAdmin" class="activity-admin" style="margin-top:14px"><div class="empty">Sin carga publicada.</div></div>
           <section id="progressDetail" class="detail-panel hidden">
-            <div class="detail-top"><div><h3 id="progressDetailTitle">Avance detallado</h3><p class="note" style="margin:4px 0">Códigos y responsables sincronizados con Firebase. Los completados permanecen visibles aunque la actividad termine.</p></div><button class="secondary" onclick="closeProgressDetail()">Cerrar detalle</button></div>
+            <div class="detail-top"><div><h3 id="progressDetailTitle">Avance detallado</h3></div><button class="secondary" onclick="closeProgressDetail()">Cerrar detalle</button></div>
             <div id="progressDetailStats" class="progress-global"></div>
             <div id="progressOperatorStats" class="progress-by-operator"></div>
             <div class="detail-filters">
@@ -129,7 +142,7 @@
           </section>
           <div class="actions" style="margin-top:15px"><button id="auditTasksBtn" class="secondary" onclick="auditPublishedTasks()">🔎 Verificar listas publicadas</button></div>
           <div class="reset-panel">
-            <div><b>🗑️ Reiniciar toda la operación</b><p class="note">Elimina únicamente las tareas, avances y actividades publicadas de Picking Line. La limpieza se sincroniza con todos los equipos. No afecta a otras aplicaciones.</p></div>
+            <div><b>🗑️ Reiniciar toda la operación</b></div>
             <div class="actions"><button id="resetAllBtn" class="danger" onclick="resetAllData()">🗑️ Eliminar todo</button><button id="recoverResetBtn" class="warning hidden" onclick="recoverInterruptedReset()">🔄 Recuperar reinicio</button></div>
           </div>
           <div id="operationNotice" class="operation-notice hidden" role="status" aria-live="polite"></div>
@@ -138,7 +151,7 @@
 
       <section id="listsTab" class="tab">
         <article class="card">
-          <div class="toolbar"><div><h2>Listados</h2><p class="note">Todas las listas, incluyendo Candidatos a Bulk, pueden habilitarse para los operarios.</p></div><div class="actions"><button class="secondary" onclick="copyVisibleList()">Copiar</button><button class="primary" onclick="downloadVisibleList()">Descargar Excel</button></div></div>
+          <div class="toolbar"><div><h2>Listados</h2></div><div class="actions"><button class="secondary" onclick="copyVisibleList()">Copiar</button><button class="primary" onclick="downloadVisibleList()">Descargar Excel</button></div></div>
           <div class="list-controls"><select id="listSelect" onchange="renderSupervisorList()"></select><input id="supervisorSearch" type="search" placeholder="Buscar código, descripción o ubicación" oninput="scheduleSupervisorRender()"></div>
           <div id="listCount" class="list-count" aria-live="polite"></div><div class="table-wrap"><table id="supervisorTable"></table></div>
         </article>
@@ -152,7 +165,7 @@
       <section id="operatorLookupPanel" class="lookup-panel" aria-label="Consulta global de productos">
         <div class="lookup-head"><h3>🔎 Consultar código o producto</h3><span class="badge b-on">Toda la data cargada</span></div>
         <div class="lookup-field"><input id="operatorLookupInput" type="search" autocomplete="off" inputmode="search" placeholder="Código o nombre del producto" oninput="scheduleOperatorLookup()" aria-label="Buscar por código o nombre"><button class="secondary" onclick="clearOperatorLookup()" aria-label="Limpiar búsqueda">Limpiar</button></div>
-        <div class="lookup-help">Consulta informativa de <b>Stock PL, Reserved y FRC</b>, sin marcar ni mover códigos. Incluye códigos con y sin actividad. El supervisor puede actualizar solo el catálogo sin reiniciar los avances.</div>
+        
         <div id="operatorLookupStatus" class="lookup-status" role="status" aria-live="polite">Escribe al menos 2 caracteres para buscar.</div>
         <div id="operatorLookupResults" class="lookup-results"></div>
         <div id="operatorLookupDetail" class="lookup-detail hidden"></div>
@@ -175,7 +188,7 @@
               <button id="operatorTabMine" class="operator-tab" onclick="switchOperatorView('mine')">✅ Mis completados</button>
               <button id="operatorTabTeam" class="operator-tab" onclick="switchOperatorView('team')">👥 Equipo</button>
             </div>
-            <div class="operator-closed-note">↩ Revertir devuelve el código a pendientes y corrige el avance. No realiza movimientos físicos ni cambios en el WMS.</div>
+            
             <input id="operatorSearch" class="operator-search" type="search" placeholder="Buscar código o producto" oninput="operatorRenderLimit=40;renderOperatorList()">
           </article>
         </div>
@@ -211,6 +224,8 @@ const ACTIVITY_CONFIG=[
 ];
 const ACTIVITY_MAP=new Map(ACTIVITY_CONFIG.map(x=>[x.id,x]));
 let consolidated=[],lookupSourceRows=[],localBuckets={},activityState={},selectedActivity='',operatorRows=[];
+const MANUAL_MAX_STORAGE_KEY='picking_line_manual_max_v12';
+let manualMaxCodes=new Set();
 let unsubActivities=null,unsubOperatorTasks=null,unsubPlan=null;
 let planState={},operationBusy=false,loadedPublishedOnce=false,loadRevision=0;
 let operatorViewActive=false,activeActivityId='',operatorSnapshotSource='cargando',operatorLoadError='',operatorRenderLimit=40,operatorAuditInFlight=false;
@@ -318,6 +333,7 @@ function isEligibleTask(row){
   if(activity==='faltantes_pl'||activity==='ingresar_nuevo')return sale>0&&pl<=0;
   if(activity==='enviar_t')return canMandarT(row);
   if(activity==='liberar_prime')return canLiberarPrime(row);
+  if(activity==='reubicar_prioridad'&&row.manualMax===true)return true;
   if(activity==='reubicar_prioridad')return pl>0&&hasMainLoc(row)&&!rowInLow(row)&&!hasGoodLoc(row)
     &&((sale>70)||priorityOffer(row)||(hasPage(row)&&row.frc>1000));
   return true;
@@ -333,10 +349,70 @@ function stationFromLoc(loc){
 }
 function stationForRow(row){const stations=validLocs(row).map(stationFromLoc).filter(n=>n>=1&&n<=10);return stations.length?Math.min(...stations):99}
 function compareRowsByStationAndCode(a,b){return stationForRow(a)-stationForRow(b)||normCode(b.code).localeCompare(normCode(a.code),'es',{numeric:true})}
-function displayRow(row){return {Código:row.code,Descripción:row.description,'Ubicación PL':row.location||'Sin ubicación','Stock PL':row.stockPL,'Disponible':row.available??0,Venta:row.sale,FRC:row.frc,Page:row.page||'',Oferta:row.offer||''}}
+function displayRow(row){return {Código:row.code,Descripción:row.description,'Ubicación PL':row.location||'Sin ubicación','Stock PL':row.stockPL,'Disponible':row.available??0,Venta:row.sale,FRC:row.frc,Page:row.page||'',Oferta:row.offer||'',Prioridad:row.manualMax?'🔥 Manual':''}}
 function noteNotice(id,message,type=''){$(id).className='operation-notice'+(type?' '+type+'-notice':'');$(id).textContent=message}
 function clearNotice(id){$(id).className='operation-notice hidden';$(id).textContent=''}
-function clearLocalData(){closeProgressDetail();consolidated=[];lookupSourceRows=[];localBuckets={};$('orderInput').value='';$('saleInput').value='';$('stockInput').value='';$('supervisorSearch').value='';$('publishBtn').disabled=true;$('localSummary').innerHTML='';fillListSelect();clearNotice('importNotice')}
+function parseManualMaxCodes(value){
+  const raw=String(value||'').trim().split(/[\s,;]+/).filter(Boolean);
+  const result=[],seen=new Set(),invalid=[];
+  for(const part of raw){const code=normCode(part);if(!/^\d{3,12}$/.test(code)){invalid.push(part);continue}if(!seen.has(code)){seen.add(code);result.push(code)}}
+  return {codes:result,invalid};
+}
+function renderManualMaxCount(){
+  const count=manualMaxCodes.size;
+  $('manualMaxCount').textContent=`${count} registrado${count===1?'':'s'}`;
+}
+function restoreManualMaxCodes(){
+  try{
+    const items=JSON.parse(localStorage.getItem(MANUAL_MAX_STORAGE_KEY)||'[]');
+    manualMaxCodes=new Set(Array.isArray(items)?items.filter(x=>/^\d{3,12}$/.test(String(x))).map(normCode):[]);
+  }catch{manualMaxCodes=new Set()}
+  $('manualMaxInput').value=[...manualMaxCodes].join('\n');renderManualMaxCount();
+}
+function manualMaxStatus(){
+  if(!lookupSourceRows.length)return {applied:[],missing:[],protectedCodes:[],noPl:[]};
+  const byCode=new Map(lookupSourceRows.map(r=>[r.code,r]));
+  const applied=[],missing=[],protectedCodes=[],noPl=[];
+  manualMaxCodes.forEach(code=>{
+    const row=byCode.get(code);
+    if(!row){missing.push(code);return}
+    if(isProtectedProduct(row)){protectedCodes.push(code);return}
+    applied.push(code);
+    if(Number(row.stockPL||0)<=0)noPl.push(code);
+  });
+  return {applied,missing,protectedCodes,noPl};
+}
+function showManualMaxStatus(prefix=''){
+  const s=manualMaxStatus();
+  if(!manualMaxCodes.size){clearNotice('manualMaxNotice');return}
+  if(!lookupSourceRows.length){noteNotice('manualMaxNotice',`${manualMaxCodes.size} códigos registrados. Se considerarán al generar las listas; para enviarlos a operarios, publica la carga.`);return}
+  const parts=[`${s.applied.length} código${s.applied.length===1?'':'s'} incorporado${s.applied.length===1?'':'s'} a Venta Max`];
+  if(s.missing.length)parts.push(`${s.missing.length} no encontrado${s.missing.length===1?'':'s'} en los reportes: ${s.missing.slice(0,12).join(', ')}`);
+  if(s.protectedCodes.length)parts.push(`${s.protectedCodes.length} excluido${s.protectedCodes.length===1?'':'s'} por protección permanente: ${s.protectedCodes.slice(0,12).join(', ')}`);
+  if(s.noPl.length)parts.push(`${s.noPl.length} sin stock PL: verificar antes de ejecutar el movimiento`);
+  noteNotice('manualMaxNotice',`${prefix}${parts.join(' · ')}. Publica la carga para actualizar las actividades de los operarios.`,s.missing.length||s.protectedCodes.length||s.noPl.length?'warning':'');
+}
+function applyManualMaxCodes(){
+  if(operationBusy||['limpiando','publicando'].includes(planState.mode))return alert('Hay un proceso en Firebase. No se puede modificar la clasificación ahora.');
+  const {codes,invalid}=parseManualMaxCodes($('manualMaxInput').value);
+  if(invalid.length){noteNotice('manualMaxNotice',`Formato no válido: ${invalid.slice(0,10).join(', ')}. Usa un código numérico por línea.`,'error');return}
+  if(!codes.length){noteNotice('manualMaxNotice','Ingresa al menos un código numérico.','warning');return}
+  if(codes.length>1000){noteNotice('manualMaxNotice','Máximo 1.000 códigos por lista.','warning');return}
+  manualMaxCodes=new Set(codes);
+  try{localStorage.setItem(MANUAL_MAX_STORAGE_KEY,JSON.stringify(codes))}catch(err){console.warn('No se pudo guardar el listado local:',err)}
+  $('manualMaxInput').value=codes.join('\n');renderManualMaxCount();
+  const reportsReady=['orderInput','saleInput','stockInput'].every(id=>norm($(id).value));
+  if(reportsReady){if(!generateLists(false))return;showManualMaxStatus()}
+  else {consolidated=[];lookupSourceRows=[];localBuckets={};$('publishBtn').disabled=true;fillListSelect();showManualMaxStatus()}
+}
+function clearManualMaxCodes(){
+  if(!manualMaxCodes.size&&!norm($('manualMaxInput').value))return;
+  if(!confirm('¿Quitar los códigos manuales de Venta Max? No cambia las listas ya publicadas en Firebase.'))return;
+  manualMaxCodes.clear();try{localStorage.removeItem(MANUAL_MAX_STORAGE_KEY)}catch(err){console.warn('No se pudo limpiar el guardado local:',err)}
+  $('manualMaxInput').value='';renderManualMaxCount();clearNotice('manualMaxNotice');
+  if(['orderInput','saleInput','stockInput'].every(id=>norm($(id).value)))generateLists(false);
+}
+function clearLocalData(){manualMaxCodes.clear();try{localStorage.removeItem(MANUAL_MAX_STORAGE_KEY)}catch(err){console.warn('No se pudo limpiar el guardado local:',err)}$('manualMaxInput').value='';renderManualMaxCount();clearNotice('manualMaxNotice');closeProgressDetail();consolidated=[];lookupSourceRows=[];localBuckets={};$('orderInput').value='';$('saleInput').value='';$('stockInput').value='';$('supervisorSearch').value='';$('publishBtn').disabled=true;$('localSummary').innerHTML='';fillListSelect();clearNotice('importNotice')}
 function isPlanBusy(){return ['limpiando','publicando','error_reinicio','error_publicacion'].includes(planState.mode)}
 
 function generateLists(openResults=true){
@@ -363,10 +439,10 @@ function generateLists(openResults=true){
     const codes=new Set(stockMap.keys());saleMap.forEach((v,k)=>{if(v.sale>0)codes.add(k)});orderMap.forEach((v,k)=>{if(PRIORITY_OFFERS.has(v.offer)||hasPage(v))codes.add(k)});
     const missingOrderCodes=[...codes].filter(code=>!orderMap.has(code));
     const allCodes=new Set([...allStockCodes,...saleMap.keys(),...orderMap.keys()]);
-    lookupSourceRows=[...allCodes].map(code=>{const o=orderMap.get(code)||{},s=saleMap.get(code)||{},p=stockMap.get(code)||{stockPL:0,locations:[]};const locations=[...new Set(p.locations.filter(x=>!isInvalidLoc(x)))];return {code,description:o.description||s.description||'',orderDescription:o.description||'',saleDescription:s.description||'',location:locations.join(' | '),stockPL:p.stockPL||0,available:o.available??0,sale:s.sale||0,frc:o.frc??0,offer:o.offer||'',page:o.page||'',orderFound:orderMap.has(code)}});
+    lookupSourceRows=[...allCodes].map(code=>{const o=orderMap.get(code)||{},s=saleMap.get(code)||{},p=stockMap.get(code)||{stockPL:0,locations:[]};const locations=[...new Set(p.locations.filter(x=>!isInvalidLoc(x)))];return {code,description:o.description||s.description||'',orderDescription:o.description||'',saleDescription:s.description||'',location:locations.join(' | '),stockPL:p.stockPL||0,available:o.available??0,sale:s.sale||0,frc:o.frc??0,offer:o.offer||'',page:o.page||'',manualMax:manualMaxCodes.has(code),orderFound:orderMap.has(code)}});
     const excluded=lookupSourceRows.filter(isProtectedProduct).length;
-    consolidated=lookupSourceRows.filter(row=>codes.has(row.code));
-    localBuckets=classifyRows(consolidated);renderLocalSummary();fillListSelect();$('publishBtn').disabled=false;
+    consolidated=lookupSourceRows.filter(row=>codes.has(row.code)||manualMaxCodes.has(row.code)).map(row=>({...row,manualMax:manualMaxCodes.has(row.code)}));
+    localBuckets=classifyRows(consolidated);renderLocalSummary();fillListSelect();$('publishBtn').disabled=false;showManualMaxStatus();
     const diagnosed=`Order Lite leído: ${orderMap.size} códigos · Cruces con Order Lite: ${codes.size-missingOrderCodes.length}/${codes.size} · Filas de otras zonas excluidas: ${excludedOtherZone} · Excluidos por protección: ${excluded} · Faltantes PL: ${(localBuckets.faltantes_pl||[]).length} · Ingresar nuevos: ${(localBuckets.ingresar_nuevo||[]).length} · Sacar de T/M/R: ${(localBuckets.sacar_baja||[]).length} · Mandar a T/M/R: ${(localBuckets.enviar_t||[]).length} · Bulk: ${(localBuckets.bulk||[]).length}. Reglas: Sacar T/M/R exige venta > 0; Mandar a T/M/R admite stock PL de 1 a 100; Liberar ubicaciones B/C/K/L admite venta 0 a 70; FULL PRICE tiene prioridad en Venta Max; Faltantes/Ingresar nuevos exigen stock PL = 0.`;
     noteNotice('importNotice',diagnosed+(missingOrderCodes.length?` ATENCIÓN: ${missingOrderCodes.length} códigos no aparecen en Order Lite y por eso no tienen Page/FRC. Ej.: ${missingOrderCodes.slice(0,8).join(', ')}.`:''),missingOrderCodes.length?'warning':'');
     if(openResults)openTab('listsTab',document.querySelectorAll('.tab-btn')[2]);
@@ -380,6 +456,7 @@ function generateLists(openResults=true){
 function classifyRows(rows){
   const clean=rows.filter(r=>!isProtectedProduct(r));
   const assigned=new Set(),take=items=>items.filter(row=>{if(assigned.has(row.code))return false;assigned.add(row.code);return true});
+  const ventaMaxManual=take(clean.filter(r=>manualMaxCodes.has(normCode(r.code))).map(r=>({...r,manualMax:true})));
   // REGLAS OPERATIVAS ACORDADAS (referencia ABC antigua):
   // 1. Faltante PL: Reserved > 0 y AUSENCIA física en Picking Line, NO "venta > stock".
   // 2. Ingresar nuevos: también Reserved > 0 y stock físico PL = 0,
@@ -391,7 +468,7 @@ function classifyRows(rows){
   // no se desvíen a otra actividad y nunca se recomiende sacar productos sin venta.
   const sacarT=take(clean.filter(r=>r.stockPL>0&&rowInLow(r)&&hasReserved(r)));
   // FULL PRICE se considera oferta prioritaria aunque Reserved = 0.
-  const ventaMax=take(clean.filter(r=>r.stockPL>0&&hasMainLoc(r)&&!rowInLow(r)&&!hasGoodLoc(r)&&((hasReserved(r)&&r.sale>70)||priorityOffer(r)||(hasPage(r)&&r.frc>1000))));
+  const ventaMax=[...ventaMaxManual,...take(clean.filter(r=>r.stockPL>0&&hasMainLoc(r)&&!rowInLow(r)&&!hasGoodLoc(r)&&((hasReserved(r)&&r.sale>70)||priorityOffer(r)||(hasPage(r)&&r.frc>1000))))];
   const bulk=take(clean.filter(r=>r.stockPL>100&&!hasReserved(r)&&r.frc>=0&&r.frc<=4&&!hasAnyOffer(r)&&!hasPage(r)&&!isArmado(r)&&!isCatalog(r)));
   // Liberar ubicaciones B/C/K/L: venta de 0 a 70 inclusive; sin página, oferta
   // ni artículos excluidos. Esta actividad gana frente a Mandar a T/M/R.
@@ -413,7 +490,7 @@ function fillListSelect(){
 function currentVisibleRows(){const key=$('listSelect').value,q=norm($('supervisorSearch').value).toLowerCase();return (localBuckets[key]||[]).filter(r=>!isProtectedProduct(r)).slice().sort(compareRowsByStationAndCode).map(displayRow).filter(r=>!q||Object.values(r).some(v=>String(v).toLowerCase().includes(q)))}
 function scheduleSupervisorRender(){clearTimeout(supervisorRenderTimer);supervisorRenderTimer=setTimeout(renderSupervisorList,160)}
 function renderSupervisorList(){
-  const rows=currentVisibleRows(),keys=['Código','Descripción','Ubicación PL','Stock PL','Disponible','Venta','FRC','Page','Oferta'],visible=rows.slice(0,MAX_SUPERVISOR_ROWS);
+  const rows=currentVisibleRows(),keys=['Código','Descripción','Ubicación PL','Stock PL','Disponible','Venta','FRC','Page','Oferta','Prioridad'],visible=rows.slice(0,MAX_SUPERVISOR_ROWS);
   $('listCount').textContent=rows.length>MAX_SUPERVISOR_ROWS?`Mostrando ${visible.length} de ${rows.length} códigos. La búsqueda filtra toda la lista; Copiar y Excel incluyen todos los resultados.`:`${rows.length} código${rows.length===1?'':'s'} en esta lista.`;
   $('supervisorTable').innerHTML=visible.length?`<thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${visible.map(r=>`<tr>${keys.map(k=>`<td>${escapeHtml(r[k])}</td>`).join('')}</tr>`).join('')}</tbody>`:'<tr><td class="empty">Sin códigos en esta lista.</td></tr>';
 }
@@ -618,7 +695,7 @@ async function publishLists(){
       for(const row of rows){
         if(!isEligibleTask({...row,activity:activity.id}))continue;
         const id=activity.id+'__'+encodeURIComponent(row.code);
-        batch.set(TASKS_REF.doc(id),{activity:activity.id,code:row.code,description:row.description||'',location:row.location||'Sin ubicación',stockPL:Number(row.stockPL||0),available:Number(row.available||0),sale:Number(row.sale||0),frc:Number(row.frc||0),page:row.page||'',offer:row.offer||'',status:'pendiente',completedBy:'',completedAt:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});count++;total++;
+        batch.set(TASKS_REF.doc(id),{activity:activity.id,code:row.code,description:row.description||'',location:row.location||'Sin ubicación',stockPL:Number(row.stockPL||0),available:Number(row.available||0),sale:Number(row.sale||0),frc:Number(row.frc||0),page:row.page||'',offer:row.offer||'',manualMax:row.manualMax===true,status:'pendiente',completedBy:'',completedAt:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});count++;total++;
         if(count>=350){await batch.commit();batch=db.batch();count=0}
       }
     }
@@ -740,7 +817,7 @@ function loadPublishedLists(){
   return TASKS_REF.get().then(s=>{
     if(revision!==loadRevision||operationBusy||isPlanBusy()||consolidated.length)return;
     const grouped=Object.fromEntries(ACTIVITY_CONFIG.map(a=>[a.id,[]]));
-    s.docs.forEach(d=>{const x=d.data();if(grouped[x.activity]&&isEligibleTask(x))grouped[x.activity].push({code:x.code,description:x.description,location:x.location,stockPL:x.stockPL,available:x.available??0,sale:x.sale,frc:x.frc,page:x.page,offer:x.offer})});
+    s.docs.forEach(d=>{const x=d.data();if(grouped[x.activity]&&isEligibleTask(x))grouped[x.activity].push({code:x.code,description:x.description,location:x.location,stockPL:x.stockPL,available:x.available??0,sale:x.sale,frc:x.frc,page:x.page,offer:x.offer,manualMax:x.manualMax===true})});
     localBuckets=grouped;loadedPublishedOnce=true;fillListSelect();
   }).catch(err=>{console.error(err);noteNotice('operationNotice','No se pudieron leer las listas publicadas.','error')});
 }
@@ -848,7 +925,7 @@ async function setActivityStatus(id,status){
 
 // === V9 BUSCADOR OPERARIO ===
 function searchFold(text){return norm(text).toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
-function indexValue(row){return {code:normCode(row.code),description:norm(row.description),location:norm(row.location)||'Sin ubicación',stockPL:Number(row.stockPL||0),sale:Number(row.sale||0),frc:Number(row.frc||0),available:Number(row.available||0),page:norm(row.page),offer:norm(row.offer),activity:row.activity||'',status:row.status||'',completedBy:norm(row.completedBy),orderFound:row.orderFound!==false}}
+function indexValue(row){return {code:normCode(row.code),description:norm(row.description),location:norm(row.location)||'Sin ubicación',stockPL:Number(row.stockPL||0),sale:Number(row.sale||0),frc:Number(row.frc||0),available:Number(row.available||0),page:norm(row.page),offer:norm(row.offer),manualMax:row.manualMax===true,activity:row.activity||'',status:row.status||'',completedBy:norm(row.completedBy),orderFound:row.orderFound!==false}}
 function clearLookupCache(){lookupItems=[];lookupPromise=null;lookupReady=false;lookupLimited=false;lookupError='';lookupRequestToken++;lookupChosenCode='';if($('operatorLookupResults'))$('operatorLookupResults').innerHTML='';if($('operatorLookupDetail')){$('operatorLookupDetail').innerHTML='';$('operatorLookupDetail').classList.add('hidden')}if($('operatorLookupStatus'))$('operatorLookupStatus').textContent='Escribe al menos 2 caracteres para buscar.'}
 async function loadOperatorLookup(){
   if(lookupReady)return lookupItems;
@@ -984,7 +1061,7 @@ function renderOperatorList(){
     const info=completedCard?`<div class="task-who">✅ Registrado por: <b>${escapeHtml(x.completedBy||'—')}</b> · ${escapeHtml(dateLabel(x.completedAt))}</div>`:'';
     const reverted=!completedCard&&x.lastRevertedAt?`<div class="task-reverted">↩ Devuelto a pendientes por ${escapeHtml(x.lastReversedBy||'—')} · ${escapeHtml(dateLabel(x.lastRevertedAt))}</div>`:'';
     const action=completedCard?(owner?`<button class="revert-btn" ${canReverse?'':'disabled'} onclick="reverseCode('${escapeHtml(x.id)}',this)">↩ Revertir a pendientes</button>`:'<div class="status">Completado por otro operario · solo el responsable puede revertirlo</div>'):`<button class="primary complete" ${operatorSnapshotSource==='servidor'&&activityState[activeActivityId]?.status==='habilitada'?'':'disabled'} onclick="completeCode('${escapeHtml(x.id)}',this)">✓ Completado</button>`;
-    return `<article class="product-card ${completedCard?'card-done':''}"><div class="product-top"><span class="code">${escapeHtml(x.code)}</span><span class="badge ${completedCard?'b-done':'b-on'}">${completedCard?'Completado':'Pendiente'}</span></div><div class="description">${escapeHtml(x.description||'Sin descripción')}</div>${activeActivityId==='reubicar_prioridad'&&isFullPrice(x)?'<div class="priority-full-price">⭐ PRIORIDAD · FULL PRICE</div>':''}<div class="location">📍 ${escapeHtml(x.location||'Sin ubicación')}</div><div class="facts"><div class="fact"><span>Stock PL</span><b>${escapeHtml(x.stockPL??0)}</b></div><div class="fact"><span>Venta</span><b>${escapeHtml(x.sale??0)}</b></div><div class="fact"><span>FRC</span><b>${escapeHtml(x.frc??0)}</b></div><div class="fact"><span>Page</span><b>${escapeHtml(x.page||'—')}</b></div><div class="fact"><span>Disponible</span><b>${escapeHtml(x.available??0)}</b></div><div class="fact"><span>Oferta</span><b>${escapeHtml(x.offer||'—')}</b></div></div>${info}${reverted}${action}</article>`;
+    return `<article class="product-card ${completedCard?'card-done':''}"><div class="product-top"><span class="code">${escapeHtml(x.code)}</span><span class="badge ${completedCard?'b-done':'b-on'}">${completedCard?'Completado':'Pendiente'}</span></div><div class="description">${escapeHtml(x.description||'Sin descripción')}</div>${activeActivityId==='reubicar_prioridad'&&x.manualMax?'<div class="priority-manual">🔥 PRIORIDAD MANUAL</div>':activeActivityId==='reubicar_prioridad'&&isFullPrice(x)?'<div class="priority-full-price">⭐ PRIORIDAD · FULL PRICE</div>':''}<div class="location">📍 ${escapeHtml(x.location||'Sin ubicación')}</div><div class="facts"><div class="fact"><span>Stock PL</span><b>${escapeHtml(x.stockPL??0)}</b></div><div class="fact"><span>Venta</span><b>${escapeHtml(x.sale??0)}</b></div><div class="fact"><span>FRC</span><b>${escapeHtml(x.frc??0)}</b></div><div class="fact"><span>Page</span><b>${escapeHtml(x.page||'—')}</b></div><div class="fact"><span>Disponible</span><b>${escapeHtml(x.available??0)}</b></div><div class="fact"><span>Oferta</span><b>${escapeHtml(x.offer||'—')}</b></div></div>${info}${reverted}${action}</article>`;
   }).join('');
   const more=rows.length>visible.length?`<button class="load-more" onclick="showMoreOperatorRows()">Mostrar ${Math.min(OPERATOR_PAGE_SIZE,rows.length-visible.length)} más · ${rows.length-visible.length} por visualizar</button>`:'';
   const empty=operatorViewMode==='pending'?(q?'No hay coincidencias con la búsqueda.':stats.pending?'No hay códigos pendientes válidos.':'No quedan códigos pendientes.'):(q?'No hay coincidencias con la búsqueda.':operatorViewMode==='mine'?'Aún no tienes códigos completados en esta actividad.':'El equipo todavía no ha completado códigos.');
@@ -1050,7 +1127,7 @@ async function reverseCode(id,button){
 function leaveActivityView(){operatorViewMode='pending';operatorViewActive=false;activeActivityId='';operatorLoadError='';operatorSnapshotSource='cargando';if(unsubOperatorTasks){unsubOperatorTasks();unsubOperatorTasks=null}operatorRows=[];selectedActivity='';$('operatorWork').classList.add('hidden');$('operatorSetup').classList.remove('hidden');renderOperatorActivities()}
 function showToast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1500)}
 
-window.addEventListener('load',()=>{setCloud(false);clearNotice('importNotice');setInterval(()=>{if(!operationBusy&&planState.mode==='limpiando')refreshResetRecoveryButton()},12000)});
+window.addEventListener('load',()=>{restoreManualMaxCodes();setCloud(false);clearNotice('importNotice');setInterval(()=>{if(!operationBusy&&planState.mode==='limpiando')refreshResetRecoveryButton()},12000)});
 </script>
 </body>
 </html>
