@@ -279,8 +279,9 @@ function isInvalidLoc(loc){const x=norm(loc).toUpperCase();return !x||x==='0-000
 function lastLetter(loc){const m=norm(loc).match(/([A-Z])$/i);return m?m[1].toUpperCase():''}
 function isProtectedLocation(loc){
   const s=norm(loc).toUpperCase();if(!s||isInvalidLoc(s))return false;
-  // REFF y las posiciones P/N quedan intocables incluso si el código tiene otras ubicaciones.
-  if(s.includes('REFF')||['P','N'].includes(lastLetter(s)))return true;
+  // REF / REFF y las posiciones P/N quedan intocables, aunque el código tenga otras ubicaciones.
+  // REF también comienza con R: sin esta protección se confundiría con zona R de T/M/R.
+  if(s.includes('REF')||['P','N'].includes(lastLetter(s)))return true;
   if(/^(?:P|N)(?:[\s\-]|\d)/.test(s)||/(?:^|\s)(?:P|N)\s+(?:0?[1-9]|10)-/.test(s))return true;
   return false;
 }
